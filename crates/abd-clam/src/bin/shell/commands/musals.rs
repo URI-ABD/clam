@@ -7,7 +7,7 @@ use clap::Subcommand;
 
 use crate::{
     tree::{ShellTree, levenshtein::LevenshteinTree},
-    utils::ReportFormat,
+    utils::{ReportFormat, tree_file_name, warn_if_exists},
 };
 
 /// The specific action to perform with Musals.
@@ -81,15 +81,9 @@ impl Action {
                 ftlog::info!("Using cost matrix: {cost_matrix}");
                 let cost_matrix_name = format!("{cost_matrix}");
 
-                let tree_name = if let Some(name) = tree_path.as_ref().file_name() {
-                    name.to_string_lossy().to_string()
-                } else {
-                    return Err("Input tree path must have a file name.".into());
-                };
+                let tree_name = tree_file_name(tree_path.as_ref())?;
                 let out_path = out_dir.join(format!("aligned-{cost_matrix_name}-{tree_name}"));
-                if out_path.exists() {
-                    ftlog::warn!("Output aligned tree file already exists: {out_path:?}. It will be overwritten.");
-                }
+                warn_if_exists(&out_path);
 
                 ftlog::info!("Reading tree of unaligned sequences from {:?}...", tree_path.as_ref());
                 let ShellTree::Levenshtein(LevenshteinTree::String(tree)) = ShellTree::read(tree_path)? else {
@@ -131,15 +125,9 @@ impl Action {
                     todo!("Comparison against reference MSA not implemented yet.");
                 }
 
-                let tree_name = if let Some(name) = tree_path.as_ref().file_name() {
-                    name.to_string_lossy().to_string()
-                } else {
-                    return Err("Input tree path must have a file name.".into());
-                };
+                let tree_name = tree_file_name(tree_path.as_ref())?;
                 let out_path = out_dir.join(format!("quality-{tree_name}.{}", out_fmt.file_extension()));
-                if out_path.exists() {
-                    ftlog::warn!("Output quality report file already exists: {out_path:?}. It will be overwritten.");
-                }
+                warn_if_exists(&out_path);
 
                 let quality_metrics = quality_metrics
                     .as_ref()

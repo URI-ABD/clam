@@ -13,7 +13,6 @@ description = "Clustering, Learning and Approximation with Manifolds"
 readme = "./README.md"
 documentation = "https://docs.rs/abd-clam/latest/abd_clam/"
 repository = "https://github.com/URI-ABD/clam"
-homepage = "https://github.com/URI-ABD/clam"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -23,8 +22,10 @@ license.workspace = true
 # and update the release github action.
 publish = false
 
-[lints]
-workspace = true
+[[bin]]
+name = "clam-shell"
+path = "src/bin/shell/main.rs"
+required-features = ["shell"]
 
 [features]
 serde = ["dep:serde", "dep:databuf"]
@@ -42,31 +43,29 @@ shell = [
 ]
 profile = ["profi/enable"]
 
-[[bin]]
-name = "clam-shell"
-path = "src/bin/shell/main.rs"
-required-features = ["shell"]
-
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-num-traits = { workspace = true, features = ["libm"] }
-rayon = { workspace = true }
-rand = { workspace = true }
-ftlog = { workspace = true }
-profi = { workspace = true, default-features = false, features = ["rayon"] }
-serde = { workspace = true, features = ["derive"], optional = true }
-databuf = { workspace = true, optional = true }
-num = { workspace = true, optional = true }
+bio = { workspace = true, optional = true }
 clap = { workspace = true, features = ["derive"], optional = true }
+databuf = { workspace = true, optional = true }
+deepsize = { workspace = true, features = ["derive"], optional = true }
+ftlog = { workspace = true }
+lazy-regex = { workspace = true }
 ndarray = { workspace = true, optional = true }
 ndarray-npy = { workspace = true, optional = true }
+num = { workspace = true, optional = true }
+num-traits = { workspace = true, features = ["libm"] }
+profi = { workspace = true, default-features = false, features = ["rayon"] }
+rand = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }
-yaml_serde = { workspace = true, optional = true }
-bio = { workspace = true, optional = true }
-lazy-regex = { workspace = true }
 tqdm = { workspace = true }
-deepsize = { workspace = true, features = ["derive"], optional = true }
+yaml_serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 test-case = { workspace = true }
+
+[lints]
+workspace = true

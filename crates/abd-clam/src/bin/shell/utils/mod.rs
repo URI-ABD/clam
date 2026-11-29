@@ -19,6 +19,25 @@ mod reports;
 
 pub use reports::ReportFormat;
 
+/// Logs a warning if the output path already exists, since it will be overwritten.
+pub fn warn_if_exists(out_path: &std::path::Path) {
+    if out_path.exists() {
+        ftlog::warn!("Output file already exists: {out_path:?}. It will be overwritten.");
+    }
+}
+
+/// Returns the file name of the given tree path.
+///
+/// # Errors
+///
+/// * If the path does not have a file name.
+pub fn tree_file_name(tree_path: &std::path::Path) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+    tree_path
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .ok_or_else(|| "Input tree path must have a file name.".into())
+}
+
 /// An enum to account for the types of distance values that can be used in search results.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, databuf::Encode, databuf::Decode)]
 #[non_exhaustive]

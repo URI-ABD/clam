@@ -17,21 +17,21 @@ readme = "./README.md"
 # and update the release github action.
 publish = true
 
-[lints]
-workspace = true
-
 [dependencies]
-rand = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
 libm = { workspace = true }
 num-integer = { workspace = true }
+rand = { workspace = true }
 rust-blas = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
 
 [dev-dependencies]
-symagen = { workspace = true }
 criterion = { workspace = true, features = ["html_reports"] }
-test-case = { workspace = true }
 stringzilla = { workspace = true, features = ["cpus"] }
+symagen = { path = "../symagen" }
+test-case = { workspace = true }
+
+[lints]
+workspace = true
 
 [[bench]]
 name = "big-lp"

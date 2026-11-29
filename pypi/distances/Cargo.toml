@@ -5,9 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-[lints]
-workspace = true
-
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [lib]
 name = "abd_distances"
@@ -18,3 +15,6 @@ distances = { workspace = true }
 ndarray = { workspace = true, features = ["rayon"] }
 numpy = { workspace = true }
 pyo3 = { workspace = true, features = ["abi3"] }
+
+[lints]
+workspace = true

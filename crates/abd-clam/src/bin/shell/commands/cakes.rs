@@ -5,7 +5,10 @@ use std::collections::HashSet;
 use abd_clam::cakes::MeasurableSearchQuality;
 use clap::Subcommand;
 
-use crate::{tree::ShellTree, utils::ReportFormat};
+use crate::{
+    tree::ShellTree,
+    utils::{ReportFormat, warn_if_exists},
+};
 
 /// The specific action to perform with CAKES.
 #[derive(Subcommand, Debug)]
@@ -49,6 +52,14 @@ fn parse_tol_range(s: &str) -> Result<(f64, f64), Box<dyn std::error::Error + Se
     Ok((tol_min, tol_max))
 }
 
+/// Uses the requested quality metrics, or all available ones if none were requested.
+fn resolve_quality_metrics(requested: Option<&[MeasurableSearchQuality]>) -> HashSet<MeasurableSearchQuality> {
+    requested.map_or_else(
+        || MeasurableSearchQuality::all_variants().into_iter().collect(),
+        |requested| requested.iter().copied().collect(),
+    )
+}
+
 impl Action {
     /// Perform the specified action for the CAKES command.
     ///
@@ -73,9 +84,7 @@ impl Action {
             Self::Search => {
                 let out_name = format!("cakes-search-hits-{}.{}", algorithm, out_fmt.file_extension());
                 let out_path = out_dir.join(out_name);
-                if out_path.exists() {
-                    ftlog::warn!("Output file already exists: {out_path:?}. It will be overwritten.");
-                }
+                warn_if_exists(&out_path);
 
                 ftlog::info!("Reading tree from {:?}...", tree_path.as_ref());
                 let tree = ShellTree::read(tree_path)?;
@@ -87,10 +96,7 @@ impl Action {
                 out_fmt.write_report(&hits, &out_path, true)
             }
             Self::Bench { quality_metrics } => {
-                let quality_metrics = quality_metrics.as_ref().map_or_else(
-                    || MeasurableSearchQuality::all_variants().into_iter().collect(),
-                    |quality_metrics| quality_metrics.iter().copied().collect::<HashSet<_>>(),
-                );
+                let quality_metrics = resolve_quality_metrics(quality_metrics.as_deref());
                 ftlog::info!("Will compute {} quality metrics for the benchmark:", quality_metrics.len());
                 for qm in &quality_metrics {
                     ftlog::info!("- {qm:?}");
@@ -98,9 +104,7 @@ impl Action {
 
                 let out_name = format!("cakes-bench-{}.{}", algorithm, out_fmt.file_extension());
                 let out_path = out_dir.join(out_name);
-                if out_path.exists() {
-                    ftlog::warn!("Output file already exists: {out_path:?}. It will be overwritten.");
-                }
+                warn_if_exists(&out_path);
 
                 ftlog::info!("Reading tree from {:?}...", tree_path.as_ref());
                 let tree = ShellTree::read(tree_path)?;
@@ -123,10 +127,7 @@ impl Action {
                 tol_range,
                 tol_delta,
             } => {
-                let quality_metrics = quality_metrics.as_ref().map_or_else(
-                    || MeasurableSearchQuality::all_variants().into_iter().collect(),
-                    |quality_metrics| quality_metrics.iter().copied().collect::<HashSet<_>>(),
-                );
+                let quality_metrics = resolve_quality_metrics(quality_metrics.as_deref());
                 ftlog::info!("Quality metrics for frontier exploration: {quality_metrics:?}");
 
                 let (min_tol, max_tol) = tol_range.unwrap_or((0.01, 0.99));

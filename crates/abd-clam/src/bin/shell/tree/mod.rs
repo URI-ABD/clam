@@ -13,9 +13,10 @@ use crate::utils::{SearchBencher, SearchHits};
 
 pub mod data;
 
-pub mod cosine;
-pub mod euclidean;
 pub mod levenshtein;
+pub mod vector;
+
+use vector::{VectorMetric, VectorTree};
 
 /// The available metrics for the Shell CLI.
 #[derive(clap::ValueEnum, Debug, Clone)]
@@ -53,9 +54,9 @@ pub enum ShellTree {
     /// Sequence data under Levenshtein distance.
     Levenshtein(levenshtein::LevenshteinTree),
     /// Vector data under Euclidean distance.
-    Euclidean(euclidean::EuclideanTree),
+    Euclidean(VectorTree),
     /// Vector data under Cosine distance.
-    Cosine(cosine::CosineTree),
+    Cosine(VectorTree),
 }
 
 impl Encode for ShellTree {
@@ -83,8 +84,8 @@ impl<'de> Decode<'de> for ShellTree {
         let variant = <[u8; 3]>::decode::<CONFIG>(buffer)?;
         match &variant {
             b"Lev" => levenshtein::LevenshteinTree::decode::<CONFIG>(buffer).map(Self::from),
-            b"Euc" => euclidean::EuclideanTree::decode::<CONFIG>(buffer).map(Self::from),
-            b"Cos" => cosine::CosineTree::decode::<CONFIG>(buffer).map(Self::from),
+            b"Euc" => VectorTree::decode_with_metric::<CONFIG>(buffer, VectorMetric::Euclidean).map(Self::Euclidean),
+            b"Cos" => VectorTree::decode_with_metric::<CONFIG>(buffer, VectorMetric::Cosine).map(Self::Cosine),
             _ => Err(format!("Invalid variant for ShellTree: {variant:?}. Expected one of: Lev, Euc, Cos").into()),
         }
     }
@@ -119,8 +120,8 @@ impl ShellTree {
     ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         match metric {
             ShellMetric::Levenshtein => levenshtein::LevenshteinTree::build(data_path, data_type, rng, num_samples, strategy).map(Self::from),
-            ShellMetric::Euclidean => euclidean::EuclideanTree::build(data_path, data_type, rng, num_samples, strategy).map(Self::from),
-            ShellMetric::Cosine => cosine::CosineTree::build(data_path, data_type, rng, num_samples, strategy).map(Self::from),
+            ShellMetric::Euclidean => VectorTree::build(data_path, data_type, VectorMetric::Euclidean, rng, num_samples, strategy).map(Self::Euclidean),
+            ShellMetric::Cosine => VectorTree::build(data_path, data_type, VectorMetric::Cosine, rng, num_samples, strategy).map(Self::Cosine),
         }
     }
 
@@ -133,8 +134,7 @@ impl ShellTree {
     ) -> Result<SearchHits, Box<dyn std::error::Error + Send + Sync>> {
         match self {
             Self::Levenshtein(tree) => tree.search(algorithm, queries_path, num_queries),
-            Self::Euclidean(tree) => tree.search(algorithm, queries_path, num_queries),
-            Self::Cosine(tree) => tree.search(algorithm, queries_path, num_queries),
+            Self::Euclidean(tree) | Self::Cosine(tree) => tree.search(algorithm, queries_path, num_queries),
         }
     }
 
@@ -148,8 +148,7 @@ impl ShellTree {
     ) -> Result<SearchBencher, Box<dyn std::error::Error + Send + Sync>> {
         match self {
             Self::Levenshtein(tree) => tree.bench(algorithm, queries_path, num_queries, quality_metrics),
-            Self::Euclidean(tree) => tree.bench(algorithm, queries_path, num_queries, quality_metrics),
-            Self::Cosine(tree) => tree.bench(algorithm, queries_path, num_queries, quality_metrics),
+            Self::Euclidean(tree) | Self::Cosine(tree) => tree.bench(algorithm, queries_path, num_queries, quality_metrics),
         }
     }
 
