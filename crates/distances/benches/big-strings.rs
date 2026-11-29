@@ -13,7 +13,7 @@ fn big_levenshtein(c: &mut Criterion) {
     fn sz_lev_builder() -> impl Fn(&str, &str) -> u16 {
         let device = DeviceScope::default().unwrap();
         let szla_engine = LevenshteinDistances::new(&device, 0, 1, 1, 1).unwrap();
-        move |x, y| szla_engine.compute(&device, &[x], &[y]).unwrap()[0] as u16
+        move |x, y| szla_engine.compute(&device, &[x], &[y]).unwrap()[(0, 0)] as u16
     }
     let sz_lev = sz_lev_builder();
 

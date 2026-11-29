@@ -18,7 +18,7 @@ fn test_levenshtein() -> Result<(), String> {
         let szla_vec = szla_engine
             .compute(&device, &[x], &[y])
             .map_err(|e| format!("Failed to compute distance: {e}"))?;
-        let szla = szla_vec[0];
+        let szla = szla_vec[(0, 0)];
 
         assert_eq!(dist, szla);
     }
