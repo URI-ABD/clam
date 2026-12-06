@@ -46,6 +46,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install BLAS dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libopenblas-dev
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -67,7 +73,7 @@ jobs:
       - name: Build Python extension (maturin)
         env:
           CARGO_BLAS: ${{ runner.os == 'macOS' && 'Accelerate' || 'openblas' }}
-        run: uv run maturin develop
+        run: uv run maturin develop -m pypi/distances/Cargo.toml
 
       - name: Type-check Python & stubs
         run: uv run mypy --strict pypi/distances
