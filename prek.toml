@@ -1,0 +1,98 @@
+# Exclude build artifacts, virtualenvs, and generated bindings
+exclude = { glob = [".agents/**", "target/**", ".venv/**", "**/__pycache__/**", "*.egg-info/**"] }
+
+# 1. Built-in Rust-native file & security hygiene
+# Priority order: 0 (formatters) -> 10 (fast linters) -> 20 (heavy checks)
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "trailing-whitespace", priority = 0 },
+  { id = "end-of-file-fixer", priority = 0 },
+  { id = "mixed-line-ending", args = ["--fix=lf"], priority = 0 },
+  { id = "check-merge-conflict", priority = 10 },
+  { id = "check-case-conflict", priority = 10 },
+  { id = "check-added-large-files", args = ["--maxkb=512"], priority = 10 },
+  { id = "detect-private-key", priority = 10 },
+  { id = "check-toml", priority = 10 },
+  { id = "check-yaml", priority = 10 },
+  { id = "check-json", priority = 10 },
+]
+
+# 2. Strict Python & Type Stub (.pyi) Linting/Formatting via Ruff
+[[repos]]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "v0.17.6"
+hooks = [
+  { id = "ruff-check", args = ["--fix", "--exit-non-zero-on-fix"], types_or = ["python", "pyi"], priority = 0 },
+  { id = "ruff-format", types_or = ["python", "pyi"], priority = 0 },
+]
+
+# 3. Local Hooks: Rust Workspace & Python Type Checking
+[[repos]]
+repo = "local"
+
+  # Format all Rust crates in the workspace
+  [[repos.hooks]]
+  id = "cargo-fmt"
+  name = "cargo fmt (workspace)"
+  language = "system"
+  entry = "cargo fmt --all -- --check"
+  types = ["rust"]
+  pass_filenames = false
+  priority = 0
+
+  # Strict Clippy across all workspace crates, targets, and features
+  [[repos.hooks]]
+  id = "cargo-clippy"
+  name = "cargo clippy (strict workspace)"
+  language = "system"
+  entry = "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+  types = ["rust"]
+  pass_filenames = false
+  priority = 10
+
+  # Verify workspace dependency/lockfile integrity without network access
+  [[repos.hooks]]
+  id = "cargo-check-locked"
+  name = "cargo check --locked"
+  language = "system"
+  entry = "cargo check --workspace --all-targets --locked"
+  files = { glob = ["Cargo.toml", "Cargo.lock", "**/Cargo.toml"] }
+  pass_filenames = false
+  priority = 10
+
+  # Compile workspace unit & doc tests when Rust code changes
+  [[repos.hooks]]
+  id = "cargo-test"
+  name = "cargo test (workspace)"
+  language = "system"
+  entry = "cargo test --workspace --all-features --no-run"
+  types = ["rust"]
+  pass_filenames = false
+  priority = 20
+
+  # Type-check Python wrapper code and .pyi stubs using your local environment
+  [[repos.hooks]]
+  id = "python-typecheck"
+  name = "mypy / pyright (python & stubs)"
+  language = "system"
+  entry = "uv run mypy --strict pypi/distances"
+  types_or = ["python", "pyi"]
+  pass_filenames = false
+  priority = 20
+
+# Lint GitHub Actions workflow syntax & expressions
+[[repos]]
+repo = "https://github.com/rhysd/actionlint"
+rev = "v1.7.7"
+hooks = [
+  { id = "actionlint", priority = 10 },
+]
+
+# Static security analysis for GitHub Actions (template injection, excessive permissions, unpinned actions)
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "v1.5.2"
+hooks = [
+  { id = "zizmor", priority = 10 },
+]

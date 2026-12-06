@@ -6,7 +6,7 @@ import typing
 from functools import partial
 
 import scipy.spatial.distance as scipy_distance
-import utils  # type: ignore[import]
+import utils  # type: ignore[import-not-found]
 from abd_distances import vectors
 
 if typing.TYPE_CHECKING:

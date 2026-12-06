@@ -86,7 +86,7 @@ def test_pdist_f64(data_f64: numpy.ndarray) -> None:
         )
 
 
-def _simd_helper(  # noqa: PLR0913
+def _simd_helper(  # noqa: PLR0913, PLR0917
     a: numpy.ndarray,
     b: numpy.ndarray,
     metric: str,

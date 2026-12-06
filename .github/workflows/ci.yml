@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: Fast static checks via prek (skipping heavy compile/test hooks)
+  lint:
+    name: Static Checks (prek)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Run prek fast checks
+        uses: j178/prek-action@v1
+        env:
+          # Skip heavy build/typecheck hooks that require compiled bindings
+          PREK_SKIP: cargo-clippy,cargo-test,python-typecheck
+        with:
+          extra_args: --all-files
+
+  # Job 2: Build Rust workspace + Python bindings, then run Clippy, mypy, and tests
+  build-and-test:
+    name: Build & Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "rust-pyo3"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Run Clippy across workspace
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Build Python extension (maturin)
+        env:
+          CARGO_BLAS: ${{ runner.os == 'macOS' && 'Accelerate' || 'openblas' }}
+        run: uv run maturin develop
+
+      - name: Type-check Python & stubs
+        run: uv run mypy --strict pypi/distances
+
+      - name: Run Rust workspace tests
+        run: cargo test --workspace --exclude pypi-distances # Adjust if using extension-module
+
+      - name: Run Python integration tests
+        run: uv run pytest

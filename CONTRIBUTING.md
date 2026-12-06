@@ -17,7 +17,7 @@ This means that the API is not yet stable and breaking changes may occur frequen
 2. Clone the repo from your fork to your local machine:
    1. `git clone <insert-link-here>`
 3. Build the workspace:
-   1. The BLAS Library must be installed to properly run this repo. 
+   1. The BLAS Library must be installed to properly run this repo.
       Run `sudo apt install libopenblas-dev liblapack-dev gfortran build-essential`
    2. `cargo build --release --workspace`
    3. `uv sync --all-packages`

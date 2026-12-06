@@ -35,42 +35,33 @@ missing_docs_in_private_items = { level = "warn", priority = -12 }
 unnecessary_debug_formatting = { level = "allow", priority = 1 }
 
 [workspace.dependencies]
-# Local crates.
-abd-clam = { version = "0.31.0", path = "crates/abd-clam" }
-distances = { version = "1.8.0", path = "crates/distances" }
-symagen = { version = "0.5.0", path = "crates/symagen" }
-
-# Crate dependencies.
-num-traits = "0.2"
-rayon = "1.11"
-rand = "0.10"
-profi = { version = "0.1", default-features = false }
-serde = "1.0"
-databuf = "0.5"
-libm = "0.2"
-num-integer = "0.1"
-rust-blas = "0.2"
-clap = "4.5"
-ftlog = "0.2"
-numpy = "0.26"
-pyo3 = "0.26"
-num = "0.4"
 bio = "3.0"
+clap = "4.5"
+criterion = "0.8"
+databuf = "0.5"
+deepsize = "0.2.0"
+distances = { version = "1.8.0", path = "crates/distances" }
+ftlog = "0.2"
 lazy-regex = "3.6.0"
-serde-jsonlines = "0.7.0"
-serde_json = "1.0"
-yaml_serde = "0.10"
+libm = "0.2"
 ndarray = "0.16"
 ndarray-npy = "0.9"
-tqdm = "0.8.0"
-deepsize = "0.2.0"
-
-# Dev dependencies.
-test-case = "3.2.1"
-criterion = "0.8"
+num = "0.4"
+num-integer = "0.1"
+num-traits = "0.2"
+numpy = "0.26"
+profi = { version = "0.1", default-features = false }
+pyo3 = "0.26"
+rand = "0.10"
+rayon = "1.11"
+rust-blas = "0.2"
+serde = "1.0"
+serde_json = "1.0"
 stringzilla = "4.2"
-float_eq = "1.0"
-ordered-float = "5.1"
+symagen = { version = "0.5.0", path = "crates/symagen" }
+test-case = "3.2.1"
+tqdm = "0.8.0"
+yaml_serde = "0.10"
 
 [profile.test]
 opt-level = 3

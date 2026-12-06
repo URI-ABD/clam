@@ -13,7 +13,6 @@ description = "Clustering, Learning and Approximation with Manifolds"
 readme = "./README.md"
 documentation = "https://docs.rs/abd-clam/latest/abd_clam/"
 repository = "https://github.com/URI-ABD/clam"
-homepage = "https://github.com/URI-ABD/clam"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -46,6 +45,22 @@ profile = ["profi/enable"]
 name = "clam-shell"
 path = "src/bin/shell/main.rs"
 required-features = ["shell"]
+
+[[test]]
+name = "musals"
+required-features = ["musals"]
+
+[[test]]
+name = "sequence"
+required-features = ["musals"]
+
+[[test]]
+name = "pancakes"
+required-features = ["pancakes"]
+
+[[test]]
+name = "named_algorithms"
+required-features = ["musals"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

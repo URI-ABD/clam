@@ -85,24 +85,24 @@ FUNCTION_PAIRS: dict[str, Functions] = {
         vector_distances.canberra,
         scipy_distance.canberra,
         utils.data_f32,
-    ),  # type: ignore[attr-defined]
+    ),
     "Canberra, f64": (
         vector_distances.canberra,
         scipy_distance.canberra,
         utils.data_f64,
-    ),  # type: ignore[attr-defined]
+    ),
     "Cosine, f32": (vector_distances.cosine, scipy_distance.cosine, utils.data_f32),
     "Cosine, f64": (vector_distances.cosine, scipy_distance.cosine, utils.data_f64),
     "Bray-Curtis, u32": (
         vector_distances.braycurtis,
         scipy_distance.braycurtis,
         utils.data_u32,
-    ),  # type: ignore[attr-defined]
+    ),
     "Bray-Curtis, u64": (
         vector_distances.braycurtis,
         scipy_distance.braycurtis,
         utils.data_u64,
-    ),  # type: ignore[attr-defined]
+    ),
     # "Hamming, i32": (vector_distances.hamming, scipy_distance.hamming, utils.data_i32),  # type: ignore[attr-defined]
     # "Hamming, i64": (vector_distances.hamming, scipy_distance.hamming, utils.data_i64),  # type: ignore[attr-defined]
 }

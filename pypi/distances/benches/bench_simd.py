@@ -5,7 +5,7 @@ from functools import partial
 
 import numpy
 import scipy.spatial.distance as scipy_distance
-import utils  # type: ignore[import]
+import utils  # type: ignore[import-not-found]
 from abd_distances import simd
 
 CAR = 20

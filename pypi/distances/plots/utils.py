@@ -83,8 +83,8 @@ def make_plot(  # noqa: PLR0913
     plot.set_title(f"{fn_name} ({dt_name})")
 
     # Set a tight layout to remove the whitespace around the plot
-    plot.figure.tight_layout()  # type: ignore[union-attr]
+    plot.figure.tight_layout()
 
     # Save with 300 DPI
-    plot.figure.savefig(IMAGES_DIR / f"{fn_name}_{dt_name}.png", dpi=200)  # type: ignore[union-attr]
+    plot.figure.savefig(IMAGES_DIR / f"{fn_name}_{dt_name}.png", dpi=200)
     plot.figure.clf()
