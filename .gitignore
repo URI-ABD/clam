@@ -4,6 +4,8 @@
 .DS_Store
 logs
 .hermit
+.agents/
+.claude/
 *.so
 .coverage
 .tmp-earthly-out
